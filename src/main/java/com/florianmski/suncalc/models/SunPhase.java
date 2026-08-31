@@ -59,10 +59,9 @@ public class SunPhase
 
     }
 
-    private Name name;
-    private double startAngle, endAngle;
-    private boolean startRise, endRise;
-    private Calendar startDate, endDate;
+    private final Name name;
+    private final double startAngle, endAngle;
+    private final boolean startRise, endRise;
 
     /**
      * Describes the sun's position between two angles
@@ -180,26 +179,6 @@ public class SunPhase
         return endAngle;
     }
 
-    public Calendar getStartDate()
-    {
-        return startDate;
-    }
-
-    public void setStartDate(Calendar startDate)
-    {
-        this.startDate = startDate;
-    }
-
-    public Calendar getEndDate()
-    {
-        return endDate;
-    }
-
-    public void setEndDate(Calendar endDate)
-    {
-        this.endDate = endDate;
-    }
-
     @Override
     public String toString() {
         return "SunPhase{" +
@@ -208,8 +187,6 @@ public class SunPhase
                 ", endAngle=" + endAngle +
                 ", startRise=" + startRise +
                 ", endRise=" + endRise +
-                ", startDate=" + startDate +
-                ", endDate=" + endDate +
                 '}';
     }
 }
