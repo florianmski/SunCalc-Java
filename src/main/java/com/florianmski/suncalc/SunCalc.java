@@ -4,6 +4,7 @@ package com.florianmski.suncalc;
 import com.florianmski.suncalc.models.*;
 import com.florianmski.suncalc.utils.*;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.TimeZone;
@@ -91,7 +92,7 @@ public class SunCalc
      * @param lng measured from East, in degrees
      * @return phases by name, with their start/end angles and start/end times
      */
-    public static List<SunPhase> getPhases(Calendar date, double lat, double lng)
+    public static List<SunPhaseDay> getPhases(Calendar date, double lat, double lng)
     {
         double lw  = Constants.TO_RAD * -lng;
         double phi = Constants.TO_RAD * lat;
@@ -108,18 +109,17 @@ public class SunCalc
 
         double jnoon = TimeUtils.getSolarTransitJ(ds, M, L);
 
-        List<SunPhase> results = SunPhase.all();
+        List<SunPhaseDay> results = new ArrayList<SunPhaseDay>();
 
         TimeZone originalTimeZone = date.getTimeZone();
-        for(SunPhase sunPhase : results)
+        for(SunPhase sunPhase : SunPhase.all())
         {
             // not pretty, this is to have correct timezones
             Calendar startDate = getPhaseDate(sunPhase.getStartAngle(), sunPhase.isStartRise(), jnoon, phi, dec, lw, n, M, L);
             startDate.setTimeZone(originalTimeZone);
-            sunPhase.setStartDate(startDate);
             Calendar endDate = getPhaseDate(sunPhase.getEndAngle(), sunPhase.isEndRise(), jnoon, phi, dec, lw, n, M, L);
             endDate.setTimeZone(originalTimeZone);
-            sunPhase.setEndDate(endDate);
+            results.add(new SunPhaseDay(sunPhase.getName(), sunPhase.getStartAngle(), sunPhase.getEndAngle(), sunPhase.isStartRise(), sunPhase.isEndRise(), startDate, endDate));
         }
 
         // not pretty, this is to have correct dates
@@ -128,14 +128,16 @@ public class SunCalc
         nightMorningStartDate.set(Calendar.MINUTE, 0);
         nightMorningStartDate.set(Calendar.SECOND, 0);
         nightMorningStartDate.set(Calendar.MILLISECOND, 0);
-        results.get(0).setStartDate(nightMorningStartDate);
+        SunPhaseDay first = results.get(0);
+        results.set(0, new SunPhaseDay(first.getName(), first.getStartAngle(), first.getEndAngle(), first.isStartRise(), first.isEndRise(), nightMorningStartDate, first.getEndDate()));
 
         Calendar nightEveningEndDate = (Calendar) date.clone();
         nightEveningEndDate.set(Calendar.HOUR_OF_DAY, 23);
         nightEveningEndDate.set(Calendar.MINUTE, 59);
         nightEveningEndDate.set(Calendar.SECOND, 59);
         nightEveningEndDate.set(Calendar.MILLISECOND, 999);
-        results.get(results.size()-1).setEndDate(nightEveningEndDate);
+        SunPhaseDay last = results.get(results.size()-1);
+        results.set(results.size()-1, new SunPhaseDay(last.getName(), last.getStartAngle(), last.getEndAngle(), last.isStartRise(), last.isEndRise(), last.getStartDate(), nightEveningEndDate));
 
         return results;
     }
